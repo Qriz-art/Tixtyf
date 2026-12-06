@@ -3,8 +3,8 @@ import 'package:flutter/services.dart';
 import 'package:flutter_inappwebview/flutter_inappwebview.dart';
 
 import 'models/social_platform.dart';
-import 'screens/home_screen.dart';
 import 'screens/start_screen.dart';
+import 'services/native_browser.dart';
 
 const Color kTixtyfBackground = Color(0xFF0A0A0F);
 
@@ -82,24 +82,33 @@ class TixtyfRoot extends StatefulWidget {
 }
 
 class _TixtyfRootState extends State<TixtyfRoot> {
-  SocialPlatform? _platform;
+  bool _launching = false;
+
+  Future<void> _open(SocialPlatform platform) async {
+    if (_launching) {
+      return;
+    }
+    setState(() => _launching = true);
+    try {
+      await NativeBrowser.open(
+        platform: platform,
+        userAgent: widget.userAgent,
+      );
+    } catch (_) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Unable to open this platform.')),
+        );
+      }
+    } finally {
+      if (mounted) {
+        setState(() => _launching = false);
+      }
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
-    final platform = _platform;
-    if (platform == null) {
-      return StartScreen(
-        onSelected: (selected) {
-          setState(() => _platform = selected);
-        },
-      );
-    }
-    return HomeScreen(
-      userAgent: widget.userAgent,
-      initialPlatform: platform,
-      onExitToPicker: () {
-        setState(() => _platform = null);
-      },
-    );
+    return StartScreen(onSelected: _open);
   }
 }

@@ -8,7 +8,7 @@ class StartScreen extends StatelessWidget {
 
   final ValueChanged<SocialPlatform> onSelected;
 
-  static const String _version = '1.0.3';
+  static const String _version = '1.0.4';
   static const Color _background = Color(0xFF0A0A0F);
 
   @override
