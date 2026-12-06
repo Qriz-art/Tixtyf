@@ -299,7 +299,6 @@ class NativeWebViewActivity : Activity() {
     override fun onPause() {
         if (::webView.isInitialized) {
             webView.onPause()
-            WebView.pauseTimers()
             CookieManager.getInstance().flush()
         }
         super.onPause()
@@ -308,7 +307,6 @@ class NativeWebViewActivity : Activity() {
     override fun onResume() {
         super.onResume()
         if (::webView.isInitialized) {
-            WebView.resumeTimers()
             webView.onResume()
         }
     }
