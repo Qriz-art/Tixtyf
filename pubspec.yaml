@@ -11,7 +11,7 @@ dependencies:
   flutter:
     sdk: flutter
   flutter_inappwebview: ^6.2.0-beta.3
-  permission_handler: ^13.0.2
+  permission_handler: 12.0.3
   font_awesome_flutter: ^11.0.0
 
 dev_dependencies:
