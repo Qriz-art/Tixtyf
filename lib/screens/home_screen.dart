@@ -108,7 +108,7 @@ class _HomeScreenState extends State<HomeScreen> {
         sharedCookiesEnabled: true,
         domStorageEnabled: true,
         databaseEnabled: true,
-        useHybridComposition: true,
+        useHybridComposition: false,
         supportMultipleWindows: false,
         javaScriptCanOpenWindowsAutomatically: false,
         safeBrowsingEnabled: true,
