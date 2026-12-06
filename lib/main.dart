@@ -2,7 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_inappwebview/flutter_inappwebview.dart';
 
+import 'models/social_platform.dart';
 import 'screens/home_screen.dart';
+import 'screens/start_screen.dart';
 
 const Color kTixtyfBackground = Color(0xFF0A0A0F);
 
@@ -65,7 +67,39 @@ class TixtyfApp extends StatelessWidget {
         ),
         splashFactory: InkSparkle.splashFactory,
       ),
-      home: HomeScreen(userAgent: userAgent),
+      home: TixtyfRoot(userAgent: userAgent),
+    );
+  }
+}
+
+class TixtyfRoot extends StatefulWidget {
+  const TixtyfRoot({super.key, required this.userAgent});
+
+  final String userAgent;
+
+  @override
+  State<TixtyfRoot> createState() => _TixtyfRootState();
+}
+
+class _TixtyfRootState extends State<TixtyfRoot> {
+  SocialPlatform? _platform;
+
+  @override
+  Widget build(BuildContext context) {
+    final platform = _platform;
+    if (platform == null) {
+      return StartScreen(
+        onSelected: (selected) {
+          setState(() => _platform = selected);
+        },
+      );
+    }
+    return HomeScreen(
+      userAgent: widget.userAgent,
+      initialPlatform: platform,
+      onExitToPicker: () {
+        setState(() => _platform = null);
+      },
     );
   }
 }

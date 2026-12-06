@@ -1,9 +1,7 @@
 ﻿import 'dart:collection';
-import 'dart:ui';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_inappwebview/flutter_inappwebview.dart';
 import 'package:permission_handler/permission_handler.dart';
 
@@ -12,9 +10,16 @@ import '../widgets/glass_dock.dart';
 import '../widgets/platform_switcher_sheet.dart';
 
 class HomeScreen extends StatefulWidget {
-  const HomeScreen({super.key, required this.userAgent});
+  const HomeScreen({
+    super.key,
+    required this.userAgent,
+    required this.initialPlatform,
+    required this.onExitToPicker,
+  });
 
   final String userAgent;
+  final SocialPlatform initialPlatform;
+  final VoidCallback onExitToPicker;
 
   @override
   State<HomeScreen> createState() => _HomeScreenState();
@@ -29,12 +34,11 @@ class _HomeScreenState extends State<HomeScreen> {
   final ValueNotifier<double> _progress = ValueNotifier<double>(0);
   final ValueNotifier<bool> _isLoading = ValueNotifier<bool>(false);
   final ValueNotifier<String?> _loadError = ValueNotifier<String?>(null);
-  bool _exitDialogOpen = false;
 
   @override
   void initState() {
     super.initState();
-    _platform = socialPlatforms.first;
+    _platform = widget.initialPlatform;
   }
 
   @override
@@ -102,7 +106,7 @@ class _HomeScreenState extends State<HomeScreen> {
         javaScriptEnabled: true,
         useShouldOverrideUrlLoading: true,
         useOnShowFileChooser: true,
-        mediaPlaybackRequiresUserGesture: false,
+        mediaPlaybackRequiresUserGesture: true,
         allowsInlineMediaPlayback: true,
         thirdPartyCookiesEnabled: true,
         sharedCookiesEnabled: true,
@@ -334,93 +338,7 @@ class _HomeScreenState extends State<HomeScreen> {
     if (!mounted) {
       return;
     }
-    await _showExitDialog();
-  }
-
-  Future<void> _showExitDialog() async {
-    if (_exitDialogOpen) {
-      return;
-    }
-    _exitDialogOpen = true;
-    final shouldExit = await showDialog<bool>(
-      context: context,
-      barrierColor: Colors.black.withValues(alpha: 0.6),
-      builder: (dialogContext) {
-        return Dialog(
-          backgroundColor: Colors.transparent,
-          insetPadding: const EdgeInsets.symmetric(horizontal: 32),
-          child: ClipRRect(
-            borderRadius: BorderRadius.circular(28),
-            child: BackdropFilter(
-              filter: ImageFilter.blur(sigmaX: 20, sigmaY: 20),
-              child: Container(
-                padding: const EdgeInsets.fromLTRB(24, 26, 24, 20),
-                decoration: BoxDecoration(
-                  color: const Color(0xFF14141B).withValues(alpha: 0.94),
-                  borderRadius: BorderRadius.circular(28),
-                  border: Border.all(
-                    color: Colors.white.withValues(alpha: 0.12),
-                  ),
-                ),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    const Text(
-                      'Exit Tixtyf?',
-                      style: TextStyle(
-                        color: Colors.white,
-                        fontSize: 20,
-                        fontWeight: FontWeight.w700,
-                      ),
-                    ),
-                    const SizedBox(height: 8),
-                    Text(
-                      'Your sessions stay saved. You can pick up right where '
-                      'you left off.',
-                      style: TextStyle(
-                        color: Colors.white.withValues(alpha: 0.65),
-                        fontSize: 14,
-                        height: 1.4,
-                      ),
-                    ),
-                    const SizedBox(height: 22),
-                    Row(
-                      children: [
-                        Expanded(
-                          child: TextButton(
-                            onPressed: () =>
-                                Navigator.of(dialogContext).pop(false),
-                            child: Text(
-                              'Stay',
-                              style: TextStyle(
-                                color: Colors.white.withValues(alpha: 0.75),
-                              ),
-                            ),
-                          ),
-                        ),
-                        const SizedBox(width: 10),
-                        Expanded(
-                          child: FilledButton(
-                            onPressed: () =>
-                                Navigator.of(dialogContext).pop(true),
-                            child: const Text('Exit'),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ],
-                ),
-              ),
-            ),
-          ),
-        );
-      },
-    );
-    _exitDialogOpen = false;
-    if (shouldExit == true) {
-      await SystemNavigator.pop();
-    }
+    widget.onExitToPicker();
   }
 
   Future<void> _injectCleaner(InAppWebViewController controller) async {
